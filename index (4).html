@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zahree Emporium | Scarves, Glasses & Jewelry in Ilorin</title><script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:Georgia,serif;background:#fffaf2;color:#1f2937}.gold{color:#b8860b}</style></head><body>
+<header class="sticky top-0 bg-white/95 shadow p-4 flex justify-between items-center z-10">
+<div><h1 class="text-2xl font-bold">Zahree <span class="gold">Emporium</span></h1><p class="text-xs">Scarves • Glasses • Jewelry • Ilorin, Nigeria</p></div>
+<button onclick="showCart()" class="bg-amber-600 text-white px-4 py-2 rounded-full text-sm">Cart (<span id="count">0</span>)</button></header>
+<section class="text-center py-14 px-5 bg-emerald-950 text-white"><p class="tracking-widest text-amber-300 text-xs">ILORIN • NATIONWIDE DELIVERY</p>
+<h2 class="text-4xl md:text-6xl font-bold my-4">Elegance wey<br>fit you.</h2><p>Premium scarves, stylish glasses and beautiful jewelry.</p>
+<a href="#shop" class="inline-block mt-6 bg-amber-500 text-black px-6 py-3 rounded-full font-bold">Shop Now</a>
+<a href="https://wa.me/2349080692645" class="inline-block mt-6 ml-2 border border-white px-6 py-3 rounded-full">WhatsApp Us</a></section>
+<section id="shop" class="max-w-6xl mx-auto p-5">
+<div style="display:flex;gap:8px;margin:16px 0"><input id="search" oninput="render()" placeholder="🔍 Search scarves, glasses, jewelry..." style="flex:1;border:1px solid #ddd;background:#fff;padding:12px 16px;border-radius:999px"><button onclick="render()" style="background:#064e3b;color:#fff;padding:0 20px;border-radius:999px;font-weight:bold">Search</button></div>
+<div class="flex gap-2 flex-wrap my-4" id="filters"></div><div id="grid" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+<p id="empty" class="text-center py-16 text-gray-500">New arrivals coming soon.<br>Chat us on WhatsApp to see latest products.</p></section>
+<section id="admin" style="display:none" class="max-w-xl mx-auto m-5 p-6 bg-white rounded-3xl shadow">
+<h3 class="text-2xl font-bold mb-1">Owner: Add Product</h3><button onclick="ownerLogout()" style="color:#ef4444;font-size:12px;text-decoration:underline">Logout</button>
+<p class="text-sm text-gray-500 mb-4">Upload photo, put price, save.</p>
+<label class="block border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer"><input id="photo" type="file" accept="image/*" class="hidden" onchange="preview(event)">
+<img id="prev" style="display:none" class="mx-auto h-48 object-cover rounded-xl"><span id="uploadText">📸 Tap to upload product photo</span></label>
+<input id="pname" placeholder="Product name e.g. Emerald Chiffon Scarf" class="w-full border p-3 rounded-xl mt-3">
+<input id="pprice" type="number" placeholder="Price in Naira e.g. 6500" class="w-full border p-3 rounded-xl mt-3">
+<select id="pcat" class="w-full border p-3 rounded-xl mt-3"><option>Scarves</option><option>Glasses</option><option>Jewelry</option></select>
+<textarea id="pdesc" placeholder="Small description (optional)" class="w-full border p-3 rounded-xl mt-3"></textarea>
+<button onclick="addProduct()" class="w-full bg-emerald-900 text-white py-3 rounded-full mt-4 font-bold">Save Product</button></section>
+<footer class="bg-emerald-950 text-white text-center p-8"><p class="font-bold text-xl">Zahree Emporium</p><p>Ilorin, Kwara State, Nigeria</p>
+<a class="text-amber-300" href="https://wa.me/2349080692645">WhatsApp: +234 908 069 2645</a><br>
+<button onclick="ownerLogin()" style="color:#d1d5db;font-size:13px;margin-top:16px;text-decoration:underline">Owner Login</button></footer>
+<script>
+const WA='2349080692645';let filter='All',cart=[],photoData='',isOwner=false;const OWNER_PIN='1234';
+let products=JSON.parse(localStorage.getItem('zahree_products')||'[]');
+function ownerLogin(){const pin=prompt('Enter Owner PIN');if(pin===OWNER_PIN){isOwner=true;document.getElementById('admin').style.display='block';document.getElementById('admin').scrollIntoView({behavior:'smooth'});render()}else if(pin!==null)alert('Wrong PIN')}
+function ownerLogout(){isOwner=false;document.getElementById('admin').style.display='none';render();window.scrollTo({top:0,behavior:'smooth'})}
+function preview(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=function(){photoData=r.result;const pv=document.getElementById('prev');pv.src=photoData;pv.style.display='block';document.getElementById('uploadText').textContent='Change photo'};r.readAsDataURL(f)}
+function save(){localStorage.setItem('zahree_products',JSON.stringify(products));render()}
+function addProduct(){const n=document.getElementById('pname').value.trim();const pr=document.getElementById('pprice').value;if(!n||!pr||!photoData){alert('Please upload photo, put name and price');return}products.unshift({id:Date.now(),name:n,price:+pr,cat:document.getElementById('pcat').value,desc:document.getElementById('pdesc').value,img:photoData});document.getElementById('pname').value='';document.getElementById('pprice').value='';document.getElementById('pdesc').value='';photoData='';document.getElementById('prev').style.display='none';document.getElementById('uploadText').textContent='📸 Tap to upload product photo';save();alert('Product saved!')}
+function del(id){if(confirm('Delete this product?')){products=products.filter(function(p){return p.id!==id});save()}}
+function render(){document.getElementById('filters').innerHTML=['All','Scarves','Glasses','Jewelry'].map(function(c){return '<button onclick="filter=\''+c+'\';render()" class="px-4 py-2 rounded-full '+(filter==c?'bg-emerald-900 text-white':'bg-white border')+'">'+c+'</button>'}).join('');
+const q=document.getElementById('search').value.toLowerCase().trim();
+const list=products.filter(function(p){return (filter=='All'||p.cat==filter)&&(!q||p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q))});
+document.getElementById('empty').style.display=list.length?'none':'block';
+document.getElementById('grid').innerHTML=list.map(function(p){return '<div class="bg-white rounded-2xl overflow-hidden shadow"><img src="'+p.img+'" class="h-52 w-full object-cover"><div class="p-3"><p class="text-xs gold">'+p.cat+'</p><h4 class="font-bold">'+p.name+'</h4><p class="font-bold">₦'+p.price.toLocaleString()+'</p><p class="text-xs text-gray-500">'+(p.desc||'')+'</p><button onclick="cart.push('+p.id+');document.getElementById(\'count\').textContent=cart.length" class="w-full bg-amber-500 py-2 rounded-full mt-2 font-bold text-sm">Add to Cart</button>'+(isOwner?'<button onclick="del('+p.id+')" class="w-full text-red-500 text-xs mt-2">Delete (owner)</button>':'')+'</div></div>'}).join('')}
+function showCart(){if(!cart.length)return alert('Cart empty');let total=0,msg='Hello Zahree Emporium, I want to order:%0A';cart.forEach(function(id){const p=products.find(function(x){return x.id==id});total+=p.price;msg+='- '+p.name+' ₦'+p.price.toLocaleString()+'%0A'});msg+='Total: ₦'+total.toLocaleString();window.open('https://wa.me/'+WA+'?text='+msg)}
+render();
+</script></body></html>
